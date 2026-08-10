@@ -6,4 +6,4 @@ python manage.py runserver
 
 A virtual environment is included utilizing Python 3.13.3 and included dependencies such as Python Regex, Numpy and JSON.
 
-You can run the tests.py scripts to verify installation.
+You can run the test.py scripts to verify installation.
