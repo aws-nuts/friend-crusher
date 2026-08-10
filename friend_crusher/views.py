@@ -15,6 +15,10 @@ def crossplay(request):
         #return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=400)
         return render(request, 'crossplay.html', {'message': 'Play below', 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
 
+@csrf_exempt
+def how_to(request):
+    return render(request, 'how_to.html')
+
 def word_options(request):
     if request.method == 'POST':
         numbers = request.POST.getlist('selected_letter')
@@ -50,18 +54,8 @@ def word_options(request):
                 #mask += "_"
                 pattern_string += '\w?'
                 visual_mask.append("")
-                '''
-                
-                
-                
-                NEED TO CODE FOR WHEN ITS \w and not \w? so that it can be a letter in the middle of the word.
-                
-                
-                
-                
-                '''
             else:
-                mask += anchor_letter.lower()
+                #mask += anchor_letter.lower()
                 
                 pattern_string += '[' +anchor_letter.lower() + ']'
                 visual_mask.append(anchor_letter.lower())
@@ -81,38 +75,38 @@ def word_options(request):
         words_list = trainboard.load_dictionary()
         weighted_alphabet = trainboard.load_weighted_alphabet()
         print("about to match words...")
-        matched_words = trainboard.engage(letters,anchor_letters,numbers[0])
-        #matched_words = trainboard.make_it_so_number_one(letters, anchor_letters, pattern_string, words_list)
+        matched_words, word_arrays_list = trainboard.engage(letters,anchor_letters)
         print("Matched words:", matched_words)
-        
-    
+        print("Matched words array list:", word_arrays_list)
         prioritized_matching_words = trainboard.prioritize_matching_words(matched_words, weighted_alphabet)
         word_scores = []
         letter_values = []
-
-        for word in prioritized_matching_words:
+        
+        for i in range(len(matched_words)):
+            word = matched_words[i]
+            word_array = word_arrays_list[i]
             letter_values = []
+            score, letter_values = trainboard.multiplier_word_score(word_array, mask, visual_mask, playable_letters)
+            #print(word, len(word), word_array, len(word_array), letter_values, len(letter_values))
+
             word_formatted_for_display = []
-            if len(word) >= min_word_length:
-                
-                for i in range(len(word)):
+            if len(word) > min_word_length:
+                for i in range(len(word_array)):
                     formatted_position = ""
-                    letter = word[i]
-                    letter_values.append(weighted_alphabet[letter])
+                    letter = word_array[i]
                     if letter == visual_mask[i]:
                         formatted_position += "<td style=\"border: 1px solid black; background-color: #e5e2e2;\">" + letter
                     else:
                         formatted_position += "<td style=\"border: 1px solid black;\">" + letter
-                    formatted_position += "<sub>" + str(weighted_alphabet[letter]) + "</sub>"+ "</td>"
+                    if letter != ' ':
+                        formatted_position += "<sup>" + str(letter_values[i]) + "</sup>"
+                        if multiplier_list[i] != "":
+                            formatted_position += "<sub>(" + str(multiplier_list[i]) + ")</sub>"
+                    formatted_position += "</td>"
                     word_formatted_for_display.append(formatted_position)
-                score = trainboard.multiplier_word_score(word, mask)
-                for i in range(len(word),int(numbers[0])):
-                    word_formatted_for_display.append("<td style=\"border: 1px solid black;\">&nbsp;</td>")
                 word_scores.append([word, word_formatted_for_display, score])
-        
         word_scores.sort(key=lambda x: x[2], reverse=True)
-        print("exit")
-        print(word_scores)
+
         return render(request, 'crossplay.html', {'message': 'Play analysis complete.', 'status': 'success', 'matching_words': prioritized_matching_words, 'playable_letters': playable_letters, 'visual_mask': visual_mask, 'word_scores': word_scores, 'max_anchor_letter': max_anchor_letter, 'min_anchor_letter': min_anchor_letter, 'multiplier_list': multiplier_list, 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
     else:
         return render(request, 'crossplay.html', {'message': 'Hello Newman', 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})

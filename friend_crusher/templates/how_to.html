@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friend Crusher: Help and How To</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
+</head>
+<body>
+    <div style="margin-left: 20px; left: 20px; right: 20px;">
+        <h1 style="text-align: center;">Cross Play Optimizer</h1>
+        <h3 style="text-align: center;"><a href="/">Play</a> | How to use</h3>
+        <h2 style="text-align: center;">How to use</h2>
+        <table>
+            <tr>
+                <td style="padding: 1cm;">
+                    <h4>Suppose you have a game board that looks like the below, and you want a 4 or 5 letter word vertically from the "P" so you can take advantage of the "3W" word value multiplier.</h4>
+                    <BR>
+                    <img width="397" height="290" src="{% static 'pines.001.jpeg' %}" alt='Suppose you have a game board that looks like the below, and you want a 4 or 5 letter word vertically from the "P" so you can take advantage of the "3W" word value multiplier.'>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding: 1cm;">
+                    <h4>First, select 5 for the maximum number of letters, this will show you the best words from at least 2 letters all the way up to the number you select here, in this case, words up to 5 letters.</h4>
+                    <BR>
+                    <img width="350" height="194" src="{% static 'select_letters.png' %}" alt='First, select 5 for the maximum number of letters, this will show you the best words from at least 2 letters all the way up to the number you select here, in this case, words up to 5 letters.'>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding: 1cm;">
+                    <h4>Second, enter all your playable letters that appear in your playable letters drawer at the bottom of the game board. </h4>
+                    <BR>
+                    <img src="{% static 'playable_letters.png' %}" alt='Second, enter all your playable letters that appear in your playable letters drawer at the bottom of the game board. '>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding: 1cm;">
+                    <h4>Third, for each square on your game board, enter in any pre-existing letters.  In the example case above, in square 1 we have P and in square 3 we have A so we enter them in the 1st and 3rd squares.  Next we enter in any multipliers showing up on our game board within these 5 squares.  In our example case, we enter in 3W multiplier in the 4th square as that is what appears on our game board.</h4>
+                    <img width="1201" height="264" src="{% static 'p_a_3w.png' %}" alt='Third, for each square on your game board, enter in any pre-existing letters.  In the example case above, in square 1 we have P and in square 3 we have A so we enter them in the 1st and 3rd squares.  Next we enter in any multipliers showing up on our game board within these 5 squares.  In our example case, we enter in 3W multiplier in the 4th square as that is what appears on our game board.'>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding: 1cm;">
+                    <h4>Lastly, you will see the matching words that could be played, in order of the higest value words at the top of the list.</h4>
+                    <BR>
+                    <img width="602" height="435" src="{% static 'matching_words.png' %}" alt='Lastly, you will see the matching words that could be played, in order of the higest value words at the top of the list.'>
+                </td>
+            </tr>
+
+            <tr>
+                <td style="padding: 1cm;">
+                    <h4>To change your play and keep using your same playable letters, click the "Back" button.  Or click the "Start Over" button to start fresh. </h4>
+                </td>
+            </tr>
+
+        </table>
+        <hr>
+    </div>
+
+    
+
+    <div id="footer" style="margin-left: 20px; left: 20px; right: 20px; width: 100%;">
+        <BR><BR><BR><BR>
+        <hr>
+        <span class="ui small" style="text-align: center;">&copy; 2026 Syncopated Codes LLC</span>
+    </div>
+</body>
+</html>

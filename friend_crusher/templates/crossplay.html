@@ -20,11 +20,11 @@
                 boxFormHTML += '{% csrf_token %}';
                 boxFormHTML += '<input type="hidden" name="selected_letter" id="selectedLetterInput" value="' + selectedValue + '">';
                 boxFormHTML += '<table class="ui celled table" style="width: 100%;"><thead><tr><th>2. Your Playable Letter(s)</th></tr></thead><tbody><tr>';
-                boxFormHTML += '<td><input type="text" name="playable_letters" placeholder="Enter your letter(s)" required></td>';
+                boxFormHTML += '<td><input type="text" name="playable_letters" placeholder="Enter your letter(s)" required><span class="ui label">for example, "dtbibea"</span><BR><span>Enter your letters without commas or spaces.  If you have any blank tiles in your playable letters, put in an asterix <B>*</B> for every blank tile. Each asterix will act as a wildcard.</span></td>';
                 boxFormHTML += '</tr></tbody></table>';
                 boxFormHTML += '<table class="ui celled table"><thead><tr><th colspan="' + selectedValue + '">3. Place any Pre-existing Anchor Letter(s) and/or Multipliers</th></tr></thead><tbody><tr>';
                 for (var i = 0; i < selectedValue; i++) {
-                    boxFormHTML += '<td><input type="text" name="letter' + (i + 1) + '" placeholder="Enter letter ' + (i + 1) + '"></td>';
+                    boxFormHTML += '<td><input type="text" name="letter' + (i + 1) + '" placeholder="Enter optional letter ' + (i + 1) + '"></td>';
                 }
                 boxFormHTML += '</tr><tr>';
                 for (var i = 0; i < selectedValue; i++) {
@@ -50,11 +50,12 @@
 <body>
     <div style="margin-left: 20px; left: 20px; right: 20px;">
         <h1 style="text-align: center;">Cross Play Optimizer</h1>
+        <h3 style="text-align: center;">Play | <a href="/how_to">How to use</a></h3>
         <h4 style="text-align: center;">
             Welcome to the Cross Play Optimizer!  Here you can optimize your word play and identify which words will give you the most points for your letters.<BR>
             This works on a single vector of letter play (i.e. horizontal or vertical) and allows you to maximize your scoring potential.<BR>
             <span class="ui small comments">{{ message }}</span>
-        </h3>
+        </h4>
         <hr>
     </div>
 
@@ -77,7 +78,11 @@
                             <tr>
                                 <th>Word</th>
                                 <th>Score</th>
-                                <th>Points breakdown</th>
+                                <th>
+                                    Points breakdown<BR>
+                                    <span class="ui mini label">superscript value is the letter value</span>
+                                    <span class="ui mini label">subscript value is the grid location multiplier: 2L, 3L, 2W, 3W</span>
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -94,11 +99,6 @@
                                         <tr style="border: 1px solid black;">
                                             {% for letter in word_score.1  %}
                                                 {{ letter | safe}}
-                                            {% endfor %}
-                                        </tr>
-                                        <tr style="border: 1px solid black;">
-                                            {% for multiplier_value in multiplier_list %}
-                                            <td style="border: 1px solid black;"><span style='font-size: 0.9em; color: gray;'>{{ multiplier_value }}</span></td>
                                             {% endfor %}
                                         </tr>
                                     </table>
