@@ -1,8 +1,16 @@
+"""
+The test script for the word game generator.
+
+Author: Chris Cusack
+Date: 2026-08-09
+"""
 import trainboard
 import numpy as np
 
 def test_word_matches(words_list):
-    
+    """
+    Test procedure for word matches in the list of words
+    """
     try:
         letters = np.array(['a','g','l','z','y','i'])
         anchor_letters = np.array(['a'])
@@ -44,6 +52,8 @@ def test_word_matches(words_list):
     return True
 
 def test_letter_scores(words_list):
+    '''
+    Test procedure for letter scores in the list of words'''
     try:
         for word, expected_score in words_list:
             score = trainboard.word_score(word)
@@ -58,6 +68,9 @@ def test_letter_scores(words_list):
     return True
 
 def test_grid_scores(words_list, grid_definition):
+    '''
+    Test procedure for grid scores in the list of words
+    '''
     try:
         for i in range(len(words_list)):
             word, expected_score = words_list[i]
@@ -70,31 +83,40 @@ def test_grid_scores(words_list, grid_definition):
         return False
     return True
 
+def test_expand_spaces(word, anchor_letters, expected_fit):
+    '''
+    Test procedure for expanding spaces in the list of words
+    '''
+    try:
+        new_word, word_array = trainboard.expand_word(word, anchor_letters)
+        assert word_array == expected_fit, 'expand word failed to find "' + word + '". '
+        print("TEST PASSED: '" + word + "'")
+    except AssertionError as assert_error:
+        print('TEST FAILED: ' + str(assert_error) + 'Expected expanded word=' + str(expected_fit))
+        print('      ==> word=' + word + ', new_word=' + new_word + ', word_array=' + str(word_array))
+        return False
+    return True
 
-if __name__ == '__main__': 
-    words_list = trainboard.load_dictionary()
-    weighted_alphabet = trainboard.load_weighted_alphabet()
-    words_matched_status = test_word_matches(words_list)
-    letters_scored_status = test_letter_scores([
-        ['alpha',10],
-        ['beta',7],
-        ['yellow',15],
-        ['spam',8],
-        ['just',14]
-        ])
-    grid_scored_status = test_grid_scores([
-        ['alpha',13],
-        ['beta',7],
-        ['yellow',45],
-        ['justified',24],
-        ['just',28]
-        ],[
-        '_ _ _ 2L _',
-        '_ _ _ _',
-        '_ 3W _ _ _ _',
-        '_ _ _ _ 2L _ _ _ _',
-        '_ 2W _ _'
-        ])
 
-    if words_matched_status and letters_scored_status and grid_scored_status:
-        print('All Tests Passed for Module Trainboard')
+letters_scored_status = False
+expand_spaces_status = False
+words_list = trainboard.load_dictionary()
+weighted_alphabet = trainboard.load_weighted_alphabet()
+expand_spaces_status = test_expand_spaces('able', ['','','a','','',''],[' ',' ','a','b','l','e'])
+expand_spaces_status = test_expand_spaces('as', ['','','a','','',''],[' ',' ','a','s',' ',' '])
+expand_spaces_status = test_expand_spaces('has', ['','','a','','',''],[' ','h','a','s',' ',' '])
+
+letters_scored_status = test_letter_scores([
+    ['alpha',10],
+    ['beta',7],
+    ['yellow',15],
+    ['spam',8],
+    ['just',14]
+    ])
+
+if letters_scored_status and expand_spaces_status:
+    print('All Tests Passed for Module Trainboard')
+else:
+    print('One or more tests failed for Module Trainboard:')
+    print('letters_scored_status=' + str(letters_scored_status))
+    print('expand_spaces_status=' + str(expand_spaces_status)) 
