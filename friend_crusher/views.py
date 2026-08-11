@@ -95,14 +95,14 @@ def word_options(request):
                     formatted_position = ""
                     letter = word_array[i]
                     if letter == visual_mask[i]:
-                        formatted_position += "<td style=\"border: 1px solid black; background-color: #e5e2e2;\">" + letter
+                        formatted_position += "<span class=\"ui grey inverted label\">&nbsp;" + letter
                     else:
-                        formatted_position += "<td style=\"border: 1px solid black;\">" + letter
+                        formatted_position += "<span class=\"ui white label\">&nbsp;" + letter
                     if letter != ' ':
                         formatted_position += "<sup>" + str(letter_values[i]) + "</sup>"
                         if multiplier_list[i] != "":
                             formatted_position += "<sub>(" + str(multiplier_list[i]) + ")</sub>"
-                    formatted_position += "</td>"
+                    formatted_position += "</span>"
                     word_formatted_for_display.append(formatted_position)
                 word_scores.append([word, word_formatted_for_display, score])
         word_scores.sort(key=lambda x: x[2], reverse=True)

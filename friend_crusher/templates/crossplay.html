@@ -16,27 +16,24 @@
             if (selectedValue) {
                 selectedLetterElement.textContent = "You selected: " + selectedValue + " letters";
                 selectedLetterElement.hidden = false;
-                var boxFormHTML = '<form action="/word_options" method="post">';
+                var boxFormHTML = '<form class="ui form" style="margin-top: 20px; width: 95%;" action="/word_options" method="post">';
                 boxFormHTML += '{% csrf_token %}';
                 boxFormHTML += '<input type="hidden" name="selected_letter" id="selectedLetterInput" value="' + selectedValue + '">';
-                boxFormHTML += '<table class="ui celled table" style="width: 100%;"><thead><tr><th>2. Your Playable Letter(s)</th></tr></thead><tbody><tr>';
-                boxFormHTML += '<td><input type="text" name="playable_letters" placeholder="Enter your letter(s)" required><span class="ui label">for example, "dtbibea"</span><BR><span>Enter your letters without commas or spaces.  If you have any blank tiles in your playable letters, put in an asterix <B>*</B> for every blank tile. Each asterix will act as a wildcard.</span></td>';
+                boxFormHTML += '<table class="ui celled table"><thead><tr><th>2. Your Playable Letter(s)</th></tr></thead><tbody><tr>';
+                boxFormHTML += '<td><input type="text" name="playable_letters" placeholder="Enter your letter(s)" required><span class="ui label">for example, "dtbibea"</span><BR><span>Enter your playable letters without commas or spaces.  If you have any blank tiles in your playable letters, put in an asterix <B>*</B> for every blank tile. Each asterix will act as a wildcard.</span></td>';
                 boxFormHTML += '</tr></tbody></table>';
-                boxFormHTML += '<table class="ui celled table"><thead><tr><th colspan="' + selectedValue + '">3. Place any Pre-existing Anchor Letter(s) and/or Multipliers</th></tr></thead><tbody><tr>';
+                boxFormHTML += '<table class="ui celled table"><thead><tr><th>3. Fill in any fixed letters as they appear in the tiles on the board and/or the multipliers on any tile</th></tr></thead><tbody>';
                 for (var i = 0; i < selectedValue; i++) {
-                    boxFormHTML += '<td><input type="text" name="letter' + (i + 1) + '" placeholder="Enter optional letter ' + (i + 1) + '"></td>';
-                }
-                boxFormHTML += '</tr><tr>';
-                for (var i = 0; i < selectedValue; i++) {
-                    boxFormHTML += '<td><select name="multiplier' + (i + 1) + '">';
+                    boxFormHTML += '<tr><td style="border: 1px solid black;"><input type="text" name="letter' + (i + 1) + '" placeholder="Enter fixed letter ' + (i + 1) + '"><br>';
+                    boxFormHTML += '<select name="multiplier' + (i + 1) + '">';
                     boxFormHTML += '<option value="1">...</option>'; 
                     boxFormHTML += '<option value="2L">2L</option>';
                     boxFormHTML += '<option value="3L">3L</option>';
                     boxFormHTML += '<option value="2W">2W</option>';
                     boxFormHTML += '<option value="3W">3W</option>';
-                    boxFormHTML += '</select></td>';
+                    boxFormHTML += '</select></td></tr>';
                 }
-                boxFormHTML += '</tr></tbody></table>';
+                boxFormHTML += '</tbody></table>';
                 boxFormHTML += '<input class="ui blue button" type="submit" value="Submit">';
                 boxFormHTML += '</form>';
                 boxFormElement.innerHTML = boxFormHTML;
@@ -73,42 +70,36 @@
                     <strong>No matching words found for playable letters: {{ playable_letters }}</strong><br>
                 {% endif %}
                 {% if word_scores %}
-                    <table class="ui celled table" style="width: 40%;">
+                    <hr>
+                    <table class="ui table" style="width: 95%;">
                         <thead>
                             <tr>
-                                <th>Word</th>
-                                <th>Score</th>
+                                <th><span class="ui header">Word</span></th>
+                                <th><span class="ui inverted teal label">Score</span></th>
                                 <th>
-                                    Points breakdown<BR>
-                                    <span class="ui mini label">superscript value is the letter value</span>
-                                    <span class="ui mini label">subscript value is the grid location multiplier: 2L, 3L, 2W, 3W</span>
+                                    Score Analysis<BR>
+                                    <ul class="ui ul">
+                                        <li>superscript value is the letter value</li>
+                                        <li>subscript value is the grid location multiplier: 2L, 3L, 2W, 3W</li>
+                                    </ul>
                                 </th>
                             </tr>
                         </thead>
                         <tbody>
-                            
                         {% for word_score in word_scores %}
                             <tr>
+                                <td><span class="ui header">{{ word_score.0 | safe}}</span></td>
+                                <td><span class="ui inverted teal label">{{ word_score.2 }}</span></td>
                                 <td>
-                                    {{ word_score.0 | safe}}<BR>
-                                </td>
-                                <td>{{ word_score.2 }}</td>
-                                <td>
-                                    <span>
-                                    <table class="ui celled table" style="width: 100%; border: 1px solid black;">
-                                        <tr style="border: 1px solid black;">
-                                            {% for letter in word_score.1  %}
-                                                {{ letter | safe}}
-                                            {% endfor %}
-                                        </tr>
-                                    </table>
-                                    </span>
-                                    
+                                    {% for letter in word_score.1  %}
+                                        {{ letter | safe}}
+                                    {% endfor %}
                                 </td>
                             </tr>
                         {% endfor %}
                         </tbody>
                     </table>
+
                 {% else %}
                     <p>No matching words found.</p>
                 {% endif %}
@@ -120,9 +111,9 @@
 
             {% if not status %}
             <p id="selectedLetter" hidden="true">
-                <table class="ui celled table">
+                <table class="ui celled table" style="width: 95%;">
                     <thead>
-                        <tr><th>1: How many letters do you need in your word?</th></tr>
+                        <tr><th>1: How many letter tiles do you want to fill?</th></tr>
                     </thead>
                     <tbody>
                         <tr>
@@ -140,6 +131,8 @@
             </p>
             <p></p>
             {% endif %}
+
+            
 
             <p id="boxForm">
                 
