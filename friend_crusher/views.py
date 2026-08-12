@@ -97,7 +97,9 @@ def word_options(request):
                     if letter == visual_mask[i]:
                         formatted_position += "<span class=\"ui grey inverted label\">&nbsp;" + letter
                     else:
-                        formatted_position += "<span class=\"ui white label\">&nbsp;" + letter
+                        formatted_position += "<span class=\"ui white label\">&nbsp;&nbsp;" + letter
+                    if letter == ' ' or letter == '':
+                        formatted_position += "&nbsp;&nbsp;&nbsp;"
                     if letter != ' ':
                         formatted_position += "<sup>" + str(letter_values[i]) + "</sup>"
                         if multiplier_list[i] != "":

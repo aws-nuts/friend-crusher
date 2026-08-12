@@ -7,6 +7,52 @@
     <title>Friend Crusher: Cross Play</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
     <script type="text/javascript">
+        function updateButton(id, multiplier_index) {
+            alert("Button ID: " + id + ", Multiplier Index: " + multiplier_index);
+            var button_2L = document.getElementById(multiplier_index + '-2LButton');
+            var button_3L = document.getElementById(multiplier_index + '-3LButton');
+            var button_2W = document.getElementById(multiplier_index + '-2WButton');
+            var button_3W = document.getElementById(multiplier_index + '-3WButton');
+            if (id === multiplier_index + '-2LButton') {
+                button_3L.value = 0;
+                button_2W.value = 0;
+                button_3W.value = 0;
+                button_3L.style.backgroundColor = "white";
+                button_2W.style.backgroundColor = "white";
+                button_3W.style.backgroundColor = "white";
+            } else if (id === multiplier_index + '-3LButton') {
+                button_2L.value = 0;
+                button_2W.value = 0;
+                button_3W.value = 0;
+                button_2L.style.backgroundColor = "white";
+                button_2W.style.backgroundColor = "white";
+                button_3W.style.backgroundColor = "white";
+            } else if (id === multiplier_index + '-2WButton') {
+                button_2L.value = 0;
+                button_3L.value = 0;
+                button_3W.value = 0;
+                button_2L.style.backgroundColor = "white";
+                button_3L.style.backgroundColor = "white";
+                button_3W.style.backgroundColor = "white";
+            } else if (id === multiplier_index + '-3WButton') {
+                button_2L.value = 0;
+                button_3L.value = 0;
+                button_2W.value = 0;
+                button_2L.style.backgroundColor = "white";
+                button_3L.style.backgroundColor = "white";
+                button_2W.style.backgroundColor = "white";
+            }
+            var button = document.getElementById(id);
+            if (button.value == 1) {
+                button.value = 0;
+                button.style.backgroundColor = "white";
+            } else {
+                button.value = 1;
+                button.style.backgroundColor = "lightgreen";
+            }
+
+            //alert(button.value);
+        }
         function updateSelectedLetter() {
             var selectElement = document.getElementById("letterSelect");
             var selectedValue = selectElement.value;
@@ -22,24 +68,33 @@
                 boxFormHTML += '<table class="ui celled table"><thead><tr><th>2. Your Playable Letter(s)</th></tr></thead><tbody><tr>';
                 boxFormHTML += '<td><input type="text" name="playable_letters" placeholder="Enter your letter(s)" required><span class="ui label">for example, "dtbibea"</span><BR><span>Enter your playable letters without commas or spaces.  If you have any blank tiles in your playable letters, put in an asterix <B>*</B> for every blank tile. Each asterix will act as a wildcard.</span></td>';
                 boxFormHTML += '</tr></tbody></table>';
-                boxFormHTML += '<table class="ui celled table"><thead><tr><th>3. Fill in any fixed letters as they appear in the tiles on the board and/or the multipliers on any tile</th></tr></thead><tbody>';
+                boxFormHTML += '<table class="ui celled table"><thead><tr><th><span class="ui inverted yellow label">Optional</span> &nbsp;3. Fill in any fixed letters as they appear in the tiles on the board and/or the multipliers on any tile</th></tr></thead></table>';
+                
+                boxFormHTML += '<div style="display: flex; justify-content: center;align-items: center; margin-top: 20px; padding: 10px; width: 98%;">';
+                    
                 for (var i = 0; i < selectedValue; i++) {
-                    boxFormHTML += '<tr><td style="border: 1px solid black;"><input type="text" name="letter' + (i + 1) + '" placeholder="Enter fixed letter ' + (i + 1) + '"><br>';
-                    boxFormHTML += '<select name="multiplier' + (i + 1) + '">';
+                    boxFormHTML += '<span style="justify-content: center;align-items: center; padding: 6px; width: 95%;">';
+                    boxFormHTML += '<input style="width: 55px;" type="text" name="letter' + (i + 1) + '" placeholder="' + (i + 1) + '">';
+                    boxFormHTML += '<select style="width: 10%; display: inline;" name="multiplier' + (i + 1) + '">';
                     boxFormHTML += '<option value="1">...</option>'; 
                     boxFormHTML += '<option value="2L">2L</option>';
                     boxFormHTML += '<option value="3L">3L</option>';
                     boxFormHTML += '<option value="2W">2W</option>';
                     boxFormHTML += '<option value="3W">3W</option>';
-                    boxFormHTML += '</select></td></tr>';
+                    boxFormHTML += '</select>';
+                    //boxFormHTML += '&nbsp;&nbsp;';
+                    //boxFormHTML += '<button id="' + (i + 1) + '-2LButton" class="ui white tiny button" style="background-color: white; border: 2px solid black;" type="button" onclick="updateButton(this.id, ' + (i + 1) + ')" value="0">2L</button>';
+                    //boxFormHTML += '<button id="' + (i + 1) + '-3LButton" class="ui white tiny button" style="background-color: white; border: 2px solid black;" type="button" onclick="updateButton(this.id, ' + (i + 1) + ')" value="0">3L</button>';
+                    //boxFormHTML += '<button id="' + (i + 1) + '-2WButton" class="ui white tiny button" style="background-color: white; border: 2px solid black;" type="button" onclick="updateButton(this.id, ' + (i + 1) + ')" value="0">2W</button>';
+                    //boxFormHTML += '<button id="' + (i + 1) + '-3WButton" class="ui white tiny button" style="background-color: white; border: 2px solid black;" type="button" onclick="updateButton(this.id, ' + (i + 1) + ')" value="0">3W</button>';
+                    boxFormHTML += '</span>';
                 }
-                boxFormHTML += '</tbody></table>';
-                boxFormHTML += '<input class="ui blue button" type="submit" value="Submit">';
+                boxFormHTML += '<BR><BR></div>';
+                boxFormHTML += '<BR><input class="ui blue button" type="submit" value="Submit">';
                 boxFormHTML += '</form>';
                 boxFormElement.innerHTML = boxFormHTML;
             } else {
                 selectedLetterElement.textContent = "";
-                
             }
         }
     </script>
@@ -132,7 +187,6 @@
             <p></p>
             {% endif %}
 
-            
 
             <p id="boxForm">
                 
