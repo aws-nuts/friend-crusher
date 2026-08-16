@@ -7,6 +7,23 @@
     <title>Friend Crusher: Cross Play</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
     <script type="text/javascript">
+        function reinforcement(tiles) {
+            var tile_populated = false;
+            for (var i = 1; i <= tiles; i++) {
+                var tile = document.getElementById('letter' + i ).value;
+                if (tile !== "") {
+                    tile_populated = true;
+                    break;  // Exit the loop if at least one tile is populated
+                }
+            }
+            if (!tile_populated) {
+                var comments =  document.getElementById("step3_comments");
+                comments.innerHTML = '<div class="ui negative message"><div class="header">Error</div><p>Please fill in at least one letter tile before submitting.</p></div>';
+                return false;  // Prevent form submission
+            }
+            return true;  
+        }
+
         function updateMultiplierValue(value, index) {
             var multiplierValueElement = document.getElementById("multiplierValue" + index);
             multiplierValueElement.textContent = "Selected Multiplier: " + value;
@@ -67,19 +84,19 @@
             if (selectedValue) {
                 selectedLetterElement.textContent = "You selected: " + selectedValue + " letters";
                 selectedLetterElement.hidden = false;
-                var boxFormHTML = '<form class="ui form" style="margin-top: 20px; width: 95%;" action="/word_options" method="post">';
+                var boxFormHTML = '<form class="ui form" style="margin-top: 20px; width: 95%;" action="/word_options" method="post" onsubmit="return reinforcement(' + (selectedValue) + ');">';
                 boxFormHTML += '{% csrf_token %}';
                 boxFormHTML += '<input type="hidden" name="selected_letter" id="selectedLetterInput" value="' + selectedValue + '">';
                 boxFormHTML += '<table class="ui celled table"><thead><tr><th>2. Your Playable Letter(s)</th></tr></thead><tbody><tr>';
                 boxFormHTML += '<td><input type="text" name="playable_letters" placeholder="Enter your letter(s)" required><span class="ui label">for example, "dtbibea"</span><BR><span>Enter your playable letters without commas or spaces.  If you have any blank tiles in your playable letters, put in an asterix <B>*</B> for every blank tile. Each asterix will act as a wildcard.</span></td>';
                 boxFormHTML += '</tr></tbody></table>';
-                boxFormHTML += '<table class="ui celled table"><thead><tr><th><span class="ui inverted yellow label">Optional</span> &nbsp;3. Fill in any fixed letters as they appear in the tiles on the board and/or the multipliers on any tile</th></tr></thead></table>';
-                
+                boxFormHTML += '<table class="ui celled table"><thead><tr><th>&nbsp;3. Fill in any fixed letters as they appear in the tiles on the board and/or the multipliers on any tile</th></tr></thead></table>';
+                boxFormHTML += '<div id="step3_comments"></div>';
                 boxFormHTML += '<div style="display: flex; justify-content: top;align-items: top; margin-top: 20px; padding: 10px; width: 98%;">';
                     
                 for (var i = 0; i < selectedValue; i++) {
                     boxFormHTML += '<span style="justify-content: center; align-items: top; padding: 6px; width: 95%;">';
-                    boxFormHTML += '<input style="width: 55px;" type="text" name="letter' + (i + 1) + '" placeholder="' + (i + 1) + '">';
+                    boxFormHTML += '<input style="width: 55px;" type="text" id="letter' + (i + 1) + '" name="letter' + (i + 1) + '" placeholder="' + (i + 1) + '">';
                     boxFormHTML += '<select style="width: 10%; display: inline;" name="multiplier' + (i + 1) + '" onchange="updateMultiplierValue(this.value, ' + (i + 1) + ')">';
                     boxFormHTML += '<option value="1">...</option>'; 
                     boxFormHTML += '<option value="2L">2L</option>';
