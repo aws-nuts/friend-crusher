@@ -2,7 +2,7 @@ import json
 from django.http import JsonResponse
 from django.shortcuts import render
 import trainboard
-from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.csrf import csrf_exempt, csrf_protect
 import numpy as np
 
 @csrf_exempt
@@ -19,6 +19,7 @@ def crossplay(request):
 def how_to(request):
     return render(request, 'how_to.html')
 
+@csrf_protect
 def word_options(request):
     if request.method == 'POST':
         numbers = request.POST.getlist('selected_letter')
