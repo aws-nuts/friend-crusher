@@ -133,7 +133,7 @@ def solve_wordle(request):
         print("Received data for wordle:", data)
         five_letter_pattern = trainboard.create_five_letter_pattern_string(data['letters'], data['colors'])
         print("Five letter pattern:", five_letter_pattern)
-        words_list = trainboard.find_five_letter_word_matches(five_letter_pattern, data['letters'])
+        words_list = trainboard.find_five_letter_word_matches(five_letter_pattern, data['letters'], data['red_letters'])
         return JsonResponse({'status': 'success', 'data': data, 'car': 'buick', 'words_list': words_list })
     else:
         return render(request, 'play_five.html', {})

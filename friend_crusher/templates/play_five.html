@@ -42,6 +42,10 @@
         font-size: clamp(1.6rem, 3vw, 2.2rem);
       }
 
+      .centered {
+        text-align: center;
+      }
+
       .subtitle {
         margin: 0 0 20px;
         text-align: center;
@@ -59,7 +63,7 @@
         position: relative;
         width: 100%;
         aspect-ratio: 1;
-        border: 2px solid var(--border);
+        border: 4px solid var(--border);
         border-radius: 16px;
         background: #f9fafb;
         transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
@@ -90,9 +94,9 @@
 
       .letter-box input {
         display: block;
-        width: 80%;
-        height: 80%;
-        margin: 10% auto;
+        width: 100%;
+        height: 100%;
+        margin: 0;
         border: none;
         background: transparent;
         text-align: center;
@@ -109,8 +113,52 @@
         color: rgba(17, 24, 39, 0.35);
       }
 
+      .letter-buttons {
+        display: grid;
+        grid-template-columns: repeat(13, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 18px;
+      }
+
+      .alphabet-label {
+        padding-top: 12px;
+        text-align: center;
+      }
+
+      .alphabet-section {
+        margin-top: 18px;
+        border-top: 2px solid #9ca3af;
+      }
+
+      .letter-button {
+        border: 2px solid #9ca3af;
+        border-radius: 8px;
+        padding: 8px 0;
+        background: #ffffff;
+        color: var(--text);
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+
+      .letter-button.active {
+        background: #ef4444;
+        border-color: #dc2626;
+        color: #ffffff;
+      }
+
+      .letter-button:disabled {
+        background: #ffffff;
+        border-color: #9ca3af;
+        color: var(--text);
+        cursor: not-allowed;
+        opacity: 0.5;
+      }
+
       .hint {
         margin: 18px 0 0;
+        padding-bottom: 12px;
         text-align: center;
         font-size: 0.875rem;
         color: rgba(17, 24, 39, 0.6);
@@ -169,6 +217,7 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script type="text/babel">
       const { useEffect, useRef, useState } = React;
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
       const solveUrl = '/solve/worldle/';
 
       function App() {
@@ -180,6 +229,7 @@
         const [isSubmitting, setIsSubmitting] = useState(false);
         const [status, setStatus] = useState({ type: '', message: '' });
         const [wordsList, setWordsList] = useState([]);
+        const [redLetters, setRedLetters] = useState([]);
 
         useEffect(() => {
           firstInputRef.current.focus();
@@ -202,9 +252,16 @@
 
           setBoxes((current) => current.map((box, boxIndex) =>
             boxIndex === index
-              ? { ...box, value: sanitized, color: sanitized ? box.color : 'white' }
+              ? { ...box, value: sanitized, color: sanitized ? 'yellow' : 'white' }
               : box
           ));
+        };
+
+        const toggleLetterButton = (letter) => {
+          setRedLetters((current) => current.includes(letter)
+            ? current.filter((selectedLetter) => selectedLetter !== letter)
+            : [...current, letter]
+          );
         };
 
         const submitWord = async (event) => {
@@ -212,6 +269,8 @@
           setIsSubmitting(true);
           setStatus({ type: '', message: '' });
           setWordsList([]);
+          const enteredLetters = boxes.map((box) => box.value);
+          const availableRedLetters = redLetters.filter((letter) => !enteredLetters.includes(letter));
 
           try {
 
@@ -222,6 +281,7 @@
                 letters: boxes.map((box) => box.value),
                 word: boxes.map((box) => box.value).join(''),
                 colors: boxes.map((box) => box.color || null),
+                red_letters: availableRedLetters,
               }),
             });
 
@@ -243,10 +303,11 @@
 
         return (
           <main className="app">
-            <h1>Five Letter Word (BETA)</h1>
+            <h1>Friend Crusher: Wordle Optimizer</h1>
             <h3 className="centered"><a href="/">Cross Play Optimizer</a> | Wordle Optimizer | <a href="/how_to">How to use</a></h3>
             <p className="subtitle">Enter one letter in each box below. Leave boxes empty where you want to use a wildcard. Optionally, click the box after entering a letter, to change it to yellow (letter belongs in word but not in this box) or green (letter belongs in word in this box).</p>
             <form onSubmit={submitWord}>
+              <p className="hint">After entering a letter, click a box to cycle its color.</p>
               <div className="boxes" role="group" aria-label="Five letter word">
                 {boxes.map((box, index) => (
                   <div
@@ -280,13 +341,29 @@
                   </div>
                 ))}
               </div>
+              <div className="alphabet-section">
+                <div className="alphabet-label">Click or tap any letters you cannot use so words containing them are omitted from the results.</div>
+                <div className="letter-buttons" role="group" aria-label="Letters">
+                {alphabet.map((letter) => (
+                  <button
+                    key={letter}
+                    type="button"
+                    className={`letter-button ${redLetters.includes(letter) ? 'active' : ''}`}
+                    onClick={() => toggleLetterButton(letter)}
+                    aria-pressed={redLetters.includes(letter)}
+                    disabled={boxes.some((box) => box.value === letter)}
+                  >
+                    {letter}
+                  </button>
+                ))}
+                </div>
+              </div>
               <div className="submit-row">
                 <button type="submit" className="submit-button" disabled={isSubmitting}>
                   {isSubmitting ? 'Submitting...' : 'Submit'}
                 </button>
               </div>
             </form>
-            <p className="hint">Click a box to cycle its color.</p>
             <p className={`status ${status.type}`} role="status">{status.message}</p>
             <div className="words-list">
               {wordsList.map((word, index) => (

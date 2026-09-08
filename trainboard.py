@@ -555,27 +555,50 @@ def engage(letters, anchor_letters):
     
     return new_word_list, new_word_array_list
 
-def find_five_letter_word_matches(pattern_string, letters):
+def find_five_letter_word_matches(pattern_string, letters, red_letters):
     '''
-    Returns a list of five-letter words that match the regex pattern.
+    Returns a list of five-letter words that match the regex pattern. 
+
+    Omits words that cannot be formed using the letters in letters or contain letters marked as red (unusable). 
     '''
     lower_case_letters = [letter.lower() for letter in letters]
-    if '' in lower_case_letters:
-        lower_case_letters.remove("")
-        lower_case_letters.append("*")
+    lower_red_letters = [letter.lower() for letter in red_letters]
+    for x in range(len(lower_case_letters)):
+        letter = lower_case_letters[x]
+        if letter == "":
+            lower_case_letters[x] = "*"
+    print("Lower case letters:", lower_case_letters)
+
     letter_count_dict = get_letter_count_dict(lower_case_letters)
     print("Letter count dict:", letter_count_dict)
+
     words_list = load_dictionary()
     test_words = regex_match_word_list(pattern_string, words_list)
+
+    matched_words = []
+    print("Test words length:", len(test_words))
     for word in test_words:
+        print("Checking word:", word, "against letter count dict:", letter_count_dict)
+        
+        keep_word = True
         if len(word) != 5:
-            test_words.remove(word)
-        wildcard_count = letter_count_dict.get("*", 0)
+            keep_word = False
+
+        for key in letter_count_dict.keys():
+            if key != "*":
+                #print("Checking word:", word, "against letter count dict:", letter_count_dict)
+                print("Word count of key '" + key + "':", word.count(key), "Letter count dict value:", letter_count_dict[key])
+                if word.count(key) < letter_count_dict[key]:
+                    print(" ==> DROP WORD: " + word + " because it has fewer '" + key + "' letters than required.")
+                    keep_word = False
+                    break
+        
         temp_letter_count_dict = get_letter_count_dict(list(word))
+        wildcard_count = letter_count_dict.get("*", 0)
         for letter in temp_letter_count_dict.keys():
             if letter in letter_count_dict.keys():
                 if temp_letter_count_dict[letter] > (letter_count_dict[letter] + wildcard_count):
-                    test_words.remove(word)
+                    keep_word = False
                     break
                 elif wildcard_count > 0 and temp_letter_count_dict[letter] > letter_count_dict[letter]:
                     wildcard_count -= 1
@@ -583,8 +606,12 @@ def find_five_letter_word_matches(pattern_string, letters):
                 if wildcard_count > 0:
                     wildcard_count -= 1
                 else:   
-                    test_words.remove(word)
+                    keep_word = False
                 break
+        
+        if keep_word:
+            matched_words.append(word)
+    test_words = matched_words
 
     matching_words = []
     for reverse_check_word in test_words:
@@ -596,6 +623,17 @@ def find_five_letter_word_matches(pattern_string, letters):
                     keep_word = False
         if keep_word:
             matching_words.append(reverse_check_word)
+    test_words = matching_words
+
+    matching_words = []
+    for lettered_word in test_words:
+        keep_word = True
+        for letter in lettered_word:
+            if letter in lower_red_letters:
+                keep_word = False
+                break
+        if keep_word:
+            matching_words.append(lettered_word)
     test_words = matching_words
     print("Test words length:", len(test_words))
     return test_words
