@@ -16,10 +16,15 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
+from django.conf import settings
+from django.conf.urls.static import static
 from . import views
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('crossplay/', views.crossplay, name='crossplay'),
+    path('wordle/', views.wordle, name='wordle'),
+    path('solve/worldle/', views.solve_wordle, name='solve_wordle'),
     path('word_options', views.word_options, name='word_options'),
+    path('how_to', views.how_to, name='how_to'),
     path('', views.crossplay, name='crossplay'),  # Default route to crossplay
-]
+] + static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

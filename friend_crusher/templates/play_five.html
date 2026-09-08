@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Five Letter Word</title>
+    <style>
+      :root {
+        --bg: #f3f4f6;
+        --panel: #ffffff;
+        --border: #d1d5db;
+        --text: #111827;
+        --shadow: rgba(15, 23, 42, 0.12);
+        --green: #22c55e;
+        --yellow: #facc15;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #eef2ff, var(--bg));
+        color: var(--text);
+      }
+
+      .app {
+        width: min(92vw, 700px);
+        background: var(--panel);
+        border-radius: 18px;
+        box-shadow: 0 18px 40px var(--shadow);
+        padding: 28px 24px;
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        text-align: center;
+        font-size: clamp(1.6rem, 3vw, 2.2rem);
+      }
+
+      .subtitle {
+        margin: 0 0 20px;
+        text-align: center;
+        font-size: 1rem;
+        color: rgba(17, 24, 39, 0.7);
+      }
+
+      .boxes {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .letter-box {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 1;
+        border: 2px solid var(--border);
+        border-radius: 16px;
+        background: #f9fafb;
+        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+        overflow: hidden;
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.2);
+        cursor: pointer;
+      }
+
+      .letter-box:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.08);
+      }
+
+      .letter-box.white {
+        background: rgba(255, 255, 255, 0.9);
+        border-color: #d1d5db;
+      }
+
+      .letter-box.yellow {
+        background: rgba(250, 204, 21, 0.22);
+        border-color: #eab308;
+      }
+
+      .letter-box.green {
+        background: rgba(34, 197, 94, 0.18);
+        border-color: var(--green);
+      }
+
+      .letter-box input {
+        display: block;
+        width: 80%;
+        height: 80%;
+        margin: 10% auto;
+        border: none;
+        background: transparent;
+        text-align: center;
+        font-size: clamp(1.6rem, 4vw, 2.5rem);
+        font-weight: 700;
+        color: var(--text);
+        outline: none;
+        text-transform: uppercase;
+        padding: 0;
+        cursor: text;
+      }
+
+      .letter-box input::placeholder {
+        color: rgba(17, 24, 39, 0.35);
+      }
+
+      .hint {
+        margin: 18px 0 0;
+        text-align: center;
+        font-size: 0.875rem;
+        color: rgba(17, 24, 39, 0.6);
+      }
+
+      .submit-row {
+        display: flex;
+        justify-content: center;
+        margin-top: 22px;
+      }
+
+      .submit-button {
+        border: 0;
+        border-radius: 10px;
+        padding: 12px 24px;
+        background: #111827;
+        color: #ffffff;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+        transition: opacity 0.15s ease, transform 0.15s ease;
+      }
+
+      .submit-button:hover:not(:disabled) {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+
+      .submit-button:disabled {
+        cursor: wait;
+        opacity: 0.6;
+      }
+
+      .status {
+        min-height: 1.25rem;
+        margin: 14px 0 0;
+        text-align: center;
+        font-size: 0.875rem;
+      }
+
+      .status.error { color: #b91c1c; }
+      .status.success { color: #15803d; }
+      .words-list { text-align: center; }
+
+      @media (max-width: 480px) {
+        .app { padding: 24px 16px; }
+        .boxes { gap: 8px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+      const { useEffect, useRef, useState } = React;
+      const solveUrl = '/solve/worldle/';
+
+      function App() {
+        const [boxes, setBoxes] = useState(Array.from({ length: 5 }, () => ({
+          value: '',
+          color: '',
+        })));
+        const firstInputRef = useRef(null);
+        const [isSubmitting, setIsSubmitting] = useState(false);
+        const [status, setStatus] = useState({ type: '', message: '' });
+        const [wordsList, setWordsList] = useState([]);
+
+        useEffect(() => {
+          firstInputRef.current.focus();
+        }, []);
+
+        const toggleColor = (index) => {
+          setBoxes((current) => current.map((box, boxIndex) => {
+            if (boxIndex !== index || !box.value) return box;
+
+            const nextColor = box.color === '' ? 'white'
+              : box.color === 'white' ? 'yellow'
+              : box.color === 'yellow' ? 'green'
+              : 'white';
+            return { ...box, color: nextColor };
+          }));
+        };
+
+        const updateLetter = (index, nextValue) => {
+          const sanitized = nextValue.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 1);
+
+          setBoxes((current) => current.map((box, boxIndex) =>
+            boxIndex === index
+              ? { ...box, value: sanitized, color: sanitized ? box.color : 'white' }
+              : box
+          ));
+        };
+
+        const submitWord = async (event) => {
+          event.preventDefault();
+          setIsSubmitting(true);
+          setStatus({ type: '', message: '' });
+          setWordsList([]);
+
+          try {
+
+            const response = await fetch(solveUrl, {
+              method: 'POST',
+              headers: {},
+              body: JSON.stringify({
+                letters: boxes.map((box) => box.value),
+                word: boxes.map((box) => box.value).join(''),
+                colors: boxes.map((box) => box.color || null),
+              }),
+            });
+
+            if (!response.ok) {
+              throw new Error(`Request failed with status ${response.status}.`);
+            }
+            setStatus({ type: 'success', message: 'Words that fit are listed bdelow.' });
+            const returned_data = await response.json();
+            const words_list = returned_data.words_list || [];
+            setWordsList(words_list);
+            console.log('Words that fit:', words_list);
+          } catch (error) {
+            console.error('Error submitting word:', error);
+            setStatus({ type: 'error', message: `Unable to submit: ${error.message}` });
+          } finally {
+            setIsSubmitting(false);
+          }
+        };
+
+        return (
+          <main className="app">
+            <h1>Five Letter Word (BETA)</h1>
+            <h3 className="centered"><a href="/">Cross Play Optimizer</a> | Wordle Optimizer | <a href="/how_to">How to use</a></h3>
+            <p className="subtitle">Enter one letter in each box below. Leave boxes empty where you want to use a wildcard. Optionally, click the box after entering a letter, to change it to yellow (letter belongs in word but not in this box) or green (letter belongs in word in this box).</p>
+            <form onSubmit={submitWord}>
+              <div className="boxes" role="group" aria-label="Five letter word">
+                {boxes.map((box, index) => (
+                  <div
+                    key={index}
+                    className={`letter-box ${box.color}`}
+                    onClick={() => toggleColor(index)}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`Letter box ${index + 1}, ${box.color || 'uncolored'}`}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        toggleColor(index);
+                      }
+                    }}
+                  >
+                    <input
+                      ref={index === 0 ? firstInputRef : null}
+                      type="text"
+                      inputMode="text"
+                      maxLength={1}
+                      value={box.value}
+                      placeholder="A"
+                      aria-label={`Letter ${index + 1}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        toggleColor(index);
+                      }}
+                      onChange={(event) => updateLetter(index, event.target.value)}
+                    />
+                  </div>
+                ))}
+              </div>
+              <div className="submit-row">
+                <button type="submit" className="submit-button" disabled={isSubmitting}>
+                  {isSubmitting ? 'Submitting...' : 'Submit'}
+                </button>
+              </div>
+            </form>
+            <p className="hint">Click a box to cycle its color.</p>
+            <p className={`status ${status.type}`} role="status">{status.message}</p>
+            <div className="words-list">
+              {wordsList.map((word, index) => (
+                <div key={`${word}-${index}`}>{word}</div>
+              ))}
+            </div>
+          </main>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>

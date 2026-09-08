@@ -1,4 +1,5 @@
 import json
+from django.contrib.sites import requests
 from django.http import JsonResponse
 from django.shortcuts import render
 import trainboard
@@ -14,6 +15,7 @@ def crossplay(request):
     else:
         #return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=400)
         return render(request, 'crossplay.html', {'message': 'Play below', 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
+
 
 @csrf_exempt
 def how_to(request):
@@ -113,3 +115,25 @@ def word_options(request):
         return render(request, 'crossplay.html', {'message': 'Play analysis complete.', 'status': 'success', 'matching_words': prioritized_matching_words, 'playable_letters': playable_letters, 'visual_mask': visual_mask, 'word_scores': word_scores, 'max_anchor_letter': max_anchor_letter, 'min_anchor_letter': min_anchor_letter, 'multiplier_list': multiplier_list, 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
     else:
         return render(request, 'crossplay.html', {'message': 'Hello Newman', 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
+
+@csrf_exempt
+def wordle(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        # Process the data as needed
+        return JsonResponse({'status': 'success', 'data': data, 'car': 'buick' })
+    else:
+        return render(request, 'play_five.html', {})
+
+@csrf_exempt
+def solve_wordle(request):
+    if request.method == 'POST':
+        data = json.loads(request.body)
+        # https://8nghrtz457.execute-api.us-west-2.amazonaws.com/api/solve'
+        print("Received data for wordle:", data)
+        five_letter_pattern = trainboard.create_five_letter_pattern_string(data['letters'], data['colors'])
+        print("Five letter pattern:", five_letter_pattern)
+        words_list = trainboard.find_five_letter_word_matches(five_letter_pattern, data['letters'])
+        return JsonResponse({'status': 'success', 'data': data, 'car': 'buick', 'words_list': words_list })
+    else:
+        return render(request, 'play_five.html', {})

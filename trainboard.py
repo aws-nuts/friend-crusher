@@ -287,6 +287,29 @@ def create_pattern_string(letters, anchor_letters):
     #print("Pattern string:", pattern_string)
     return pattern_string
 
+def create_five_letter_pattern_string(letters, colors):
+    '''
+    Returns a regex pattern string based on the letters and colors for a five-letter word.
+    
+    Example: create_five_letter_pattern_string(['a', 'b', 'c'], ['g', 'y', 'b']) returns '^[a][^b][^c][^d][^e]\Z'
+
+    Parameter letters: The array of letters to use in the pattern
+    Precondition: letters is a list of single-character strings
+
+    Parameter colors: The array of colors to use in the pattern
+    Precondition: colors is a list of single-character strings representing colors ('g' for green, 'y' for yellow, 'b' for black)
+    '''
+    pattern_string = r"^"
+    for i in range(5):
+        if colors[i] == 'green':
+            pattern_string += r"" + "[" + letters[i].lower() + "]"
+        elif colors[i] == 'yellow':
+            pattern_string += r"" + "[^" + letters[i].lower() + "]"
+        else:
+            pattern_string += r"" + "[a-z]"
+    pattern_string += r"\Z"
+    return pattern_string
+
 def is_left_anchor_adjacent(letters, anchor_letters, i):
     '''
     Returns True if the letter at index i in anchor_letters is adjacent to a non-empty anchor letter to its left.
@@ -532,3 +555,47 @@ def engage(letters, anchor_letters):
     
     return new_word_list, new_word_array_list
 
+def find_five_letter_word_matches(pattern_string, letters):
+    '''
+    Returns a list of five-letter words that match the regex pattern.
+    '''
+    lower_case_letters = [letter.lower() for letter in letters]
+    if '' in lower_case_letters:
+        lower_case_letters.remove("")
+        lower_case_letters.append("*")
+    letter_count_dict = get_letter_count_dict(lower_case_letters)
+    print("Letter count dict:", letter_count_dict)
+    words_list = load_dictionary()
+    test_words = regex_match_word_list(pattern_string, words_list)
+    for word in test_words:
+        if len(word) != 5:
+            test_words.remove(word)
+        wildcard_count = letter_count_dict.get("*", 0)
+        temp_letter_count_dict = get_letter_count_dict(list(word))
+        for letter in temp_letter_count_dict.keys():
+            if letter in letter_count_dict.keys():
+                if temp_letter_count_dict[letter] > (letter_count_dict[letter] + wildcard_count):
+                    test_words.remove(word)
+                    break
+                elif wildcard_count > 0 and temp_letter_count_dict[letter] > letter_count_dict[letter]:
+                    wildcard_count -= 1
+            else:
+                if wildcard_count > 0:
+                    wildcard_count -= 1
+                else:   
+                    test_words.remove(word)
+                break
+
+    matching_words = []
+    for reverse_check_word in test_words:
+        keep_word = True
+        #print("Checking word:", reverse_check_word, "against anchor letters:", lower_case_letters)
+        for anchor_letter in lower_case_letters:
+            if anchor_letter != "*" and anchor_letter != "":
+                if anchor_letter not in reverse_check_word:
+                    keep_word = False
+        if keep_word:
+            matching_words.append(reverse_check_word)
+    test_words = matching_words
+    print("Test words length:", len(test_words))
+    return test_words
