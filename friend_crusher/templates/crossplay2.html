@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Friend Crusher: Cross Play</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css" />
+    <style>
+      :root {
+        --background: #f3f4f6;
+        --panel: #ffffff;
+        --text: #111827;
+        --muted: #4b5563;
+        --border: #d1d5db;
+        --accent: #2185d0;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #eef2ff, var(--background));
+        color: var(--text);
+        font-family: Arial, sans-serif;
+      }
+
+      .app {
+        width: min(94vw, 980px);
+        margin: 0 auto;
+        padding: 28px 0 48px;
+      }
+
+      .panel {
+        margin-top: 22px;
+        padding: 24px;
+        background: var(--panel);
+        border-radius: 14px;
+        box-shadow: 0 14px 35px rgba(15, 23, 42, 0.12);
+      }
+
+      .intro {
+        color: var(--muted);
+        line-height: 1.55;
+        text-align: center;
+      }
+
+      .field-label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 700;
+      }
+
+      .spaced-field {
+        margin-top: 20px;
+      }
+
+      .tiles-section {
+        margin-top: 22px;
+      }
+
+      .tile-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 14px;
+        margin-top: 20px;
+      }
+
+      .playable-letter-grid {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 10px;
+        margin-top: 12px;
+      }
+
+      .playable-letter {
+        width: 100%;
+        aspect-ratio: 1;
+        padding: 8px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 1.4rem;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .tile {
+        min-width: 0;
+      }
+
+      .tile input,
+      .tile select {
+        width: 100%;
+      }
+
+      .tile input {
+        padding: 12px;
+        border: 2px solid var(--border);
+        border-radius: 8px;
+        font-size: 1.2rem;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .tile select {
+        margin-top: 8px;
+        padding: 9px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+      }
+
+      .actions {
+        display: flex;
+        justify-content: center;
+        margin-top: 24px;
+      }
+
+      .error {
+        margin-top: 16px;
+        color: #b91c1c;
+        text-align: center;
+      }
+
+      .results {
+        margin-top: 22px;
+        padding: 24px;
+        background: var(--panel);
+        border-radius: 14px;
+        box-shadow: 0 14px 35px rgba(15, 23, 42, 0.12);
+      }
+
+      @media (max-width: 520px) {
+        .app { width: min(94vw, 420px); }
+        .panel { padding: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="app">
+      <h1 class="ui header" style="text-align: center;">Friend Crusher: Cross Play Optimizer</h1>
+      <nav class="ui secondary menu" style="justify-content: center;">
+        <a class="item active" href="/">Cross Play Optimizer</a>
+        <a class="item" href="/wordle">Wordle Optimizer</a>
+        <a class="item" href="/how_to">How to use</a>
+      </nav>
+
+      <p class="intro">
+        Welcome to the Cross Play Optimizer! Choose the number of tiles you can fill,
+        enter your playable letters, and add any fixed letters or multipliers from the board.
+      </p>
+
+      <div id="root"></div>
+    </main>
+
+    <script>
+      window.crossplayOptions = [{% for number in numbers %}{{ number }}{% if not forloop.last %}, {% endif %}{% endfor %}];
+      window.crossplayCsrfToken = '{{ csrf_token }}';
+    </script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script type="text/babel">
+      const { useState } = React;
+      const tileOptions = window.crossplayOptions;
+      const multipliers = [
+        { value: '1', label: 'No multiplier' },
+        { value: '2L', label: '2L' },
+        { value: '3L', label: '3L' },
+        { value: '2W', label: '2W' },
+        { value: '3W', label: '3W' },
+      ];
+
+      const createTiles = (count) => Array.from({ length: count }, () => ({
+        letter: '',
+        multiplier: '1',
+      }));
+
+      function App() {
+        const [tileCount, setTileCount] = useState('');
+        const [playableLetters, setPlayableLetters] = useState(Array(7).fill(''));
+        const [tiles, setTiles] = useState([]);
+        const [error, setError] = useState('');
+        const [isSubmitting, setIsSubmitting] = useState(false);
+        const [matchingWords, setMatchingWords] = useState({});
+        const [wordScores, setWordScores] = useState([]);
+
+        const changeTileCount = (event) => {
+          const nextCount = event.target.value;
+          setTileCount(nextCount);
+          setTiles(nextCount ? createTiles(Number(nextCount)) : []);
+          setError('');
+        };
+
+        const updateTile = (index, field, value) => {
+          setTiles((current) => current.map((tile, tileIndex) =>
+            tileIndex === index ? { ...tile, [field]: value } : tile
+          ));
+          setError('');
+        };
+
+        const updatePlayableLetter = (index, value) => {
+          const sanitized = value.toUpperCase().replace(/[^A-Z*]/g, '').slice(0, 1);
+          setPlayableLetters((current) => current.map((letter, letterIndex) =>
+            letterIndex === index ? sanitized : letter
+          ));
+        };
+
+        const submitForm = async (event) => {
+          event.preventDefault();
+          const hasFixedLetter = tiles.some((tile) => tile.letter.trim() !== '');
+          if (!hasFixedLetter) {
+            setError('Please fill in at least one letter tile before submitting.');
+            return;
+          }
+
+          setIsSubmitting(true);
+          setError('');
+          setMatchingWords({});
+          setWordScores([]);
+
+          try {
+            const response = await fetch('/word_options', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': window.crossplayCsrfToken,
+              },
+              body: JSON.stringify({
+                playable_letters: playableLetters.map((letter) => letter || '*').join(''),
+                max_letters: tileCount,
+                tiles,
+              }),
+            });
+
+            if (!response.ok) {
+              throw new Error(`Request failed with status ${response.status}.`);
+            }
+            const returned_data = await response.json();
+            const { status, matching_words, playable_letters, visual_mask, word_scores, max_anchor_letter, min_anchor_letter, multiplier_list } = returned_data;
+            if (status === 'success') {
+              setMatchingWords(matching_words || {});
+              setWordScores(word_scores || []);
+            } else {
+              setError('An error occurred while processing your request.');
+            }
+          } catch (submissionError) {
+            console.error('Error submitting cross play form:', submissionError);
+            setError(`Unable to submit: ${submissionError.message}`);
+          } finally {
+            setIsSubmitting(false);
+          }
+        };
+        
+        
+
+        return (
+          <>
+            <form className="panel" action="/word_options" method="post" onSubmit={submitForm}>
+            <input type="hidden" name="csrfmiddlewaretoken" value={window.crossplayCsrfToken} />
+            <div className="field spaced-field">
+              <span className="field-label">
+                1. Your playable letter(s)
+              </span>
+              <input
+                type="hidden"
+                name="playable_letters"
+                value={playableLetters.map((letter) => letter || '*').join('')}
+              />
+              <div className="playable-letter-grid">
+                {playableLetters.map((letter, index) => (
+                  <input
+                    className="playable-letter"
+                    key={index}
+                    aria-label={`Playable letter ${index + 1}`}
+                    value={letter}
+                    onChange={(event) => updatePlayableLetter(index, event.target.value)}
+                    placeholder="*"
+                    maxLength="1"
+                  />
+                ))}
+              </div>
+              <small>Enter your 7 playable letters. Blank boxes are submitted as * wildcards.</small>
+            </div>
+
+            <div className="field">
+              <label className="field-label" htmlFor="tile-count">
+                2. How many letter boxes do you want to fill on the game board?
+              </label>
+              <select
+                className="ui dropdown"
+                id="tile-count"
+                name="max_letters"
+                value={tileCount}
+                onChange={changeTileCount}
+                required
+              >
+                <option value="">Select a number</option>
+                {tileOptions.map((number) => <option key={number} value={number}>{number}</option>)}
+              </select>
+            </div>
+
+            
+            
+              
+              {tileCount && (
+              <>
+                <div className="tiles-section">
+                  <strong>3. Fixed letters and board multipliers</strong>
+                  <div className="tile-grid">
+                    {tiles.map((tile, index) => (
+                      <div className="tile" key={index}>
+                        <label className="field-label" htmlFor={`letter-${index + 1}`}>
+                          Tile {index + 1}
+                        </label>
+                        <input
+                          id={`letter-${index + 1}`}
+                          name={`letter${index + 1}`}
+                          value={tile.letter}
+                          onChange={(event) => updateTile(index, 'letter', event.target.value.slice(0, 1))}
+                          placeholder="Optional"
+                          maxLength="1"
+                        />
+                        <select
+                          name={`multiplier${index + 1}`}
+                          value={tile.multiplier}
+                          onChange={(event) => updateTile(index, 'multiplier', event.target.value)}
+                          aria-label={`Multiplier for tile ${index + 1}`}
+                        >
+                          {multipliers.map((multiplier) => (
+                            <option key={multiplier.value} value={multiplier.value}>
+                              {multiplier.label}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {error && <div className="error" role="alert">{error}</div>}
+                <div className="actions">
+                  <button className="ui primary button" type="submit" disabled={isSubmitting}>
+                    {isSubmitting ? 'Submitting...' : 'Find Matching Words'}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {!tileCount && error && <div className="error" role="alert">{error}</div>}
+            </form>
+
+            {Object.keys(matchingWords).length > 0 && (
+              <section className="results" aria-labelledby="matching-words-heading">
+                <h2 id="matching-words-heading">Matching Words</h2>
+                <table className="ui celled striped table">
+                  <thead>
+                    <tr>
+                      <th>Word</th>
+                      <th>Score</th>
+                      <th>Letters</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Object.entries(matchingWords).map(([word, score]) => (
+                      (() => {
+                        const wordScore = wordScores.find((entry) => entry[0] === word);
+                        return (
+                          <tr key={word}>
+                            <td>{word}</td>
+                            <td>{score}</td>
+                            <td dangerouslySetInnerHTML={{
+                              __html: wordScore ? wordScore[1].join('') : '',
+                            }} />
+                          </tr>
+                        );
+                      })()
+                    ))}
+                  </tbody>
+                </table>
+              </section>
+            )}
+          </>
+        );
+      }
+      
+
+      ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+    </script>
+  </body>
+</html>

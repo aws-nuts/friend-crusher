@@ -14,7 +14,7 @@ def crossplay(request):
         return JsonResponse({'status': 'success', 'data': data})
     else:
         #return JsonResponse({'status': 'error', 'message': 'Invalid request method'}, status=400)
-        return render(request, 'crossplay.html', {'message': 'Play below', 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
+        return render(request, 'crossplay2.html', {'message': 'Play below', 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
 
 
 @csrf_exempt
@@ -24,10 +24,16 @@ def how_to(request):
 @csrf_protect
 def word_options(request):
     if request.method == 'POST':
-        numbers = request.POST.getlist('selected_letter')
+        data = json.loads(request.body)
+        print("Received data for word options:", data)
+        max_letters = data['max_letters']
+        numbers = [max_letters]
         print("Selected letters:", numbers[0])
-        playable_letters = request.POST.get('playable_letters').lower()
+        playable_letters = data['playable_letters']
+        if playable_letters:
+            playable_letters = playable_letters.lower()
         print("Playable letters:", playable_letters)
+        tiles = data['tiles']
         anchor_letters_array = []
         mask = ""
         visual_mask = []
@@ -38,8 +44,10 @@ def word_options(request):
         multiplier_list = []
         for i in range(0,int(numbers[0])):
             #print('letter'+str(i+1))
-            anchor_letter = request.POST.get('letter'+str(i+1))
-            multiplier = request.POST.get('multiplier'+str(i+1))
+            #anchor_letter = data['letter' + str(i + 1)]
+            anchor_letter = tiles[i]['letter']
+            #multiplier = data['multiplier' + str(i + 1)]
+            multiplier = tiles[i]['multiplier']
             print("Anchor letter[i]:", anchor_letter + "[" + str(i) + "]")
             anchor_letters_array.append(anchor_letter.lower())
             print("Multiplier:", multiplier)
@@ -79,8 +87,8 @@ def word_options(request):
         weighted_alphabet = trainboard.load_weighted_alphabet()
         print("about to match words...")
         matched_words, word_arrays_list = trainboard.engage(letters,anchor_letters)
-        print("Matched words:", matched_words)
-        print("Matched words array list:", word_arrays_list)
+        #print("Matched words:", matched_words)
+        #print("Matched words array list:", word_arrays_list)
         prioritized_matching_words = trainboard.prioritize_matching_words(matched_words, weighted_alphabet)
         word_scores = []
         letter_values = []
@@ -112,7 +120,8 @@ def word_options(request):
                 word_scores.append([word, word_formatted_for_display, score])
         word_scores.sort(key=lambda x: x[2], reverse=True)
 
-        return render(request, 'crossplay.html', {'message': 'Play analysis complete.', 'status': 'success', 'matching_words': prioritized_matching_words, 'playable_letters': playable_letters, 'visual_mask': visual_mask, 'word_scores': word_scores, 'max_anchor_letter': max_anchor_letter, 'min_anchor_letter': min_anchor_letter, 'multiplier_list': multiplier_list, 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
+        #return render(request, 'crossplay.html', {'message': 'Play analysis complete.', 'status': 'success', 'matching_words': prioritized_matching_words, 'playable_letters': playable_letters, 'visual_mask': visual_mask, 'word_scores': word_scores, 'max_anchor_letter': max_anchor_letter, 'min_anchor_letter': min_anchor_letter, 'multiplier_list': multiplier_list, 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
+        return JsonResponse({'status': 'success', 'matching_words': prioritized_matching_words, 'playable_letters': playable_letters, 'visual_mask': visual_mask, 'word_scores': word_scores, 'max_anchor_letter': max_anchor_letter, 'min_anchor_letter': min_anchor_letter, 'multiplier_list': multiplier_list})
     else:
         return render(request, 'crossplay.html', {'message': 'Hello Newman', 'numbers': [2, 3, 4, 5, 6, 7, 8, 9, 10]})
 
@@ -125,7 +134,7 @@ def wordle(request):
     else:
         return render(request, 'play_five.html', {})
 
-@csrf_exempt
+@csrf_protect
 def solve_wordle(request):
     if request.method == 'POST':
         data = json.loads(request.body)

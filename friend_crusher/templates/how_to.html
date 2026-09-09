@@ -4,21 +4,95 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Friend Crusher: Help and How To</title>
+    <title>Friend Crusher: Help and How To Play</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/semantic-ui@2.4.2/dist/semantic.min.css">
+    <style>
+        :root {
+            --background: #f3f4f6;
+            --panel: #ffffff;
+            --text: #111827;
+            --muted: #4b5563;
+            --border: #d1d5db;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #eef2ff, var(--background));
+            color: var(--text);
+            font-family: Arial, sans-serif;
+        }
+
+        .app {
+            width: min(94vw, 980px);
+            margin: 0 auto;
+            padding: 28px 0 48px;
+        }
+
+        .intro {
+            color: var(--muted);
+            line-height: 1.55;
+            text-align: center;
+        }
+
+        .panel {
+            margin-top: 22px;
+            padding: 24px;
+            background: var(--panel);
+            border-radius: 14px;
+            box-shadow: 0 14px 35px rgba(15, 23, 42, 0.12);
+        }
+
+        .tutorial {
+            text-align: center;
+        }
+
+        .tutorial iframe {
+            max-width: 100%;
+            border: 0;
+        }
+
+        .tutorial-table {
+            width: 100%;
+            margin-top: 24px;
+        }
+
+        .tutorial-table td {
+            padding: 24px;
+        }
+
+        .tutorial-table img {
+            max-width: 100%;
+            height: auto;
+        }
+
+        @media (max-width: 520px) {
+            .app { width: min(94vw, 420px); }
+            .panel { padding: 18px; }
+            .tutorial-table td { padding: 16px 0; }
+        }
+    </style>
 </head>
 <body>
-    <div style="margin-left: 20px; left: 20px; right: 20px;">
-        <h1 style="text-align: center;">Cross Play Optimizer</h1>
-        <h3 style="text-align: center;"><a href="/">Cross Play Optimizer</a> | <a href="/wordle">Wordle Optimizer</a> | How to use</h3>
-        <h2 style="text-align: center;">How to use</h2>
-        <div style="text-align: center;">
+    <main class="app">
+        <h1 class="ui header" style="text-align: center;">Friend Crusher: How To Use</h1>
+        <nav class="ui secondary menu" style="justify-content: center;">
+            <a class="item" href="/">Cross Play Optimizer</a>
+            <a class="item" href="/wordle">Wordle Optimizer</a>
+            <a class="item active" href="/how_to">How to use</a>
+        </nav>
+        <p class="intro">Follow the quick tutorial below to learn how to use the Cross Play Optimizer.</p>
+        <section class="panel tutorial">
+            <h2>How to use</h2>
             <h4>Watch the video below for a quick tutorial on how to use the Cross Play Optimizer.</h4>
             <iframe width="560" height="315" src="https://www.youtube.com/embed/EJAjCsprm0w?si=1FTkKV5xpR4Ie61D" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-        </div>
-        <table class="ui table" style="width: 95%;">
+        </section>
+        <section class="panel">
+        <table class="ui table tutorial-table">
             <tr>
-                <td style="padding: 1cm;">
+                <td>
                     <h4>Suppose you have a game board that looks like the below, and you want a 4 or 5 letter word vertically from the "P" so you can take advantage of the "3W" word value multiplier.</h4>
                     <BR>
                     <img width="300" height="200" src="{% static 'pines.001.jpeg' %}" alt='Suppose you have a game board that looks like the below, and you want a 4 or 5 letter word vertically from the "P" so you can take advantage of the "3W" word value multiplier.'>
@@ -26,7 +100,7 @@
             </tr>
 
             <tr>
-                <td style="padding: 1cm;">
+                <td>
                     <h4>First, select 5 for the maximum number of tiles that can take letters, this will show you the best words from at least 2 letters all the way up to the number you select here, in this case, words up to 5 letters.</h4>
                     <BR>
                     <img src="{% static 'select_letters.png' %}" alt='First, select 5 for the maximum number of tiles that can take letters, this will show you the best words from at least 2 letters all the way up to the number you select here, in this case, words up to 5 letters.'>
@@ -34,7 +108,7 @@
             </tr>
 
             <tr>
-                <td style="padding: 1cm;">
+                <td>
                     <h4>Second, enter all your playable letters that appear in your playable letters drawer at the bottom of the game board. </h4>
                     <BR>
                     <img src="{% static 'playable_letters.png' %}" alt='Second, enter all your playable letters that appear in your playable letters drawer at the bottom of the game board. '>
@@ -42,14 +116,14 @@
             </tr>
 
             <tr>
-                <td style="padding: 1cm;">
+                <td>
                     <h4>Third, for each tile on your game board, enter in any letters which already appear in any given tile.  In the example case above, in tile 1 we have P and in tile 3 we have A so we enter them in the 1st and 3rd tiles.  Next we enter in any multipliers showing up on our game board within these 5 tiles.  In our example case, we enter in 3W multiplier in the 4th tile as that is what appears on our game board.</h4>
                     <img width="562" height="195" src="{% static 'p_a_3w_new.png' %}" alt='Third, for each tile on your game board, enter in any letters which already appear in any given tile.  In the example case above, in tile 1 we have P and in tile 3 we have A so we enter them in the 1st and 3rd tiles.  Next we enter in any multipliers showing up on our game board within these 5 tiles.  In our example case, we enter in 3W multiplier in the 4th tile as that is what appears on our game board.'>
                 </td>
             </tr>
 
             <tr>
-                <td style="padding: 1cm;">
+                <td>
                     <h4>Lastly, you will see the matching words that could be played, in order of the higest value words at the top of the list.</h4>
                     <BR>
                     <img src="{% static 'matching_words.png' %}" alt='Lastly, you will see the matching words that could be played, in order of the higest value words at the top of the list.'>
@@ -57,20 +131,13 @@
             </tr>
 
             <tr>
-                <td style="padding: 1cm;">
+                <td>
                     <h4>To change your play and keep using your same playable letters, click the "Back" button.  Or click the "Start Over" button to start fresh. </h4>
                 </td>
             </tr>
 
         </table>
-        <hr>
-    </div>
-
-    
-
-    <div id="footer" style="margin-left: 20px; left: 20px; right: 20px; width: 100%;">
-        <BR><BR><BR><BR>
-        <hr>
-    </div>
+        </section>
+    </main>
 </body>
 </html>

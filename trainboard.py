@@ -578,7 +578,7 @@ def find_five_letter_word_matches(pattern_string, letters, red_letters):
     matched_words = []
     print("Test words length:", len(test_words))
     for word in test_words:
-        print("Checking word:", word, "against letter count dict:", letter_count_dict)
+        #print("Checking word:", word, "against letter count dict:", letter_count_dict)
         
         keep_word = True
         if len(word) != 5:
@@ -587,9 +587,9 @@ def find_five_letter_word_matches(pattern_string, letters, red_letters):
         for key in letter_count_dict.keys():
             if key != "*":
                 #print("Checking word:", word, "against letter count dict:", letter_count_dict)
-                print("Word count of key '" + key + "':", word.count(key), "Letter count dict value:", letter_count_dict[key])
+                #print("Word count of key '" + key + "':", word.count(key), "Letter count dict value:", letter_count_dict[key])
                 if word.count(key) < letter_count_dict[key]:
-                    print(" ==> DROP WORD: " + word + " because it has fewer '" + key + "' letters than required.")
+                    #print(" ==> DROP WORD: " + word + " because it has fewer '" + key + "' letters than required.")
                     keep_word = False
                     break
         
